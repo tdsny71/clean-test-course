@@ -1,35 +1,31 @@
+from types import SimpleNamespace
+from unittest import TestCase
+
 from api.controllers import Delivery
-from django_mock_queries.query import MockSet, MockModel
 
-def test_LotsOfItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  delivery_distance = 6
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 7.5
 
-def test_MiddleOfTheRoadItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  delivery_distance = 4
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 5
+class DeliveryTests(TestCase):
+    def check_fee(self, quantities, distance, expected):
+        order = [SimpleNamespace(quantity=q) for q in quantities]
+        self.assertEqual(Delivery.calculate(order, distance), expected)
 
-def test_LittleItems():
-  #Arrange
-  # TODO: Arrange the items to run the test
-  #Act
-  # TODO: Call the function that will be tested
-  #Assert
-  # TODO: replace the pass with an assert to test the value returned.
-  pass
+    def test_small_order(self):
+        self.check_fee([1], 1, 3.50)
+
+    def test_five_items_at_long_distance(self):
+        self.check_fee([2, 3], 6, 3.50)
+
+    def test_large_order_at_three_distance_units(self):
+        self.check_fee([6, 6], 3, 3.50)
+
+    def test_medium_order(self):
+        self.check_fee([2, 2, 2], 4, 5.00)
+
+    def test_ten_items_at_long_distance(self):
+        self.check_fee([5, 5], 6, 5.00)
+
+    def test_large_order_at_five_distance_units(self):
+        self.check_fee([6, 6], 5, 5.00)
+
+    def test_large_order_at_long_distance(self):
+        self.check_fee([5, 5, 5], 6, 7.50)
